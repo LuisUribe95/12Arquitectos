@@ -16,6 +16,22 @@ RewriteRule ^(.*)$ https://12arquitectos.com.mx/$1 [R=301,L]
 RewriteCond %{HTTP_HOST} ^www\.12arquitectos\.com\.mx [NC]
 RewriteRule ^(.*)$ https://12arquitectos.com.mx/$1 [R=301,L]
 
+# --- MODO MANTENIMIENTO ---
+ErrorDocument 503 /maintenance.html
+
+# Permitir que Apache entregue únicamente la página de mantenimiento
+RewriteRule ^maintenance\.html$ - [L]
+
+# Todas las demás solicitudes reciben 503 y no pueden acceder a contenido del sitio
+RewriteCond %{THE_REQUEST} !^[A-Z]{3,}\s/+maintenance\.html(?:[?\s]) [NC]
+RewriteRule ^ - [R=503,L]
+
+<IfModule mod_headers.c>
+  <Files "maintenance.html">
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+  </Files>
+</IfModule>
 
 # --- MEJORA DE PERFORMANCE (CACHÉ) ---
 <IfModule mod_expires.c>
